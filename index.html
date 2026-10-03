@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="注注樂園" />
+  <meta name="theme-color" content="#FF7A59" />
+  <title>注注樂園｜注音符號</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mascot">ㄅ</div>
+        <div>
+          <h1>注注樂園</h1>
+          <p>認一認・聽一聽・寫一寫</p>
+        </div>
+      </div>
+      <button class="stars-chip" id="starCount" data-go="stars">⭐ 0</button>
+    </header>
+
+    <main class="screen" id="screen-home">
+      <section class="hero">
+        <h2>今天想玩哪一種？</h2>
+        <p id="homeProgress">先點大大的按鈕，平板橫放直放都可以。</p>
+        <p id="safariTip" class="hint">iPad：若無法選 Safari，請複製這個頁面的網址，打開「指南針」Safari 貼上再開。不要用檔案預覽開 .html。</p>
+      </section>
+      <div class="grid-home">
+        <button class="mode-card c1" data-go="learn" data-intent="detail"><strong>認一認</strong><span>37 個注音卡片</span></button>
+        <button class="mode-card c2" data-go="stroke"><strong>筆順教室</strong><span>看動畫再一筆一筆寫</span></button>
+        <button class="mode-card c3" data-go="quiz"><strong>聽一聽</strong><span>聽到哪個點哪個</span></button>
+        <button class="mode-card c4" data-go="combo"><strong>拼一拼</strong><span>兩個音變成一個字</span></button>
+        <button class="mode-card c5" data-go="song"><strong>唱注音</strong><span>從頭唸到ㄦ</span></button>
+        <button class="mode-card c6" data-go="tones"><strong>四聲調</strong><span>平上去入輕輕點</span></button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="tiny-btn" data-go="parent">給爸爸媽媽</button>
+        <button class="tiny-btn" data-go="stars">我的貼紙</button>
+      </div>
+    </main>
+
+    <main class="screen hidden" id="screen-learn">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>選一個注音</h3>
+        <span></span>
+      </div>
+      <div class="tabs">
+        <button class="tab on" data-filter="all">全部</button>
+        <button class="tab" data-filter="sheng">聲符 21</button>
+        <button class="tab" data-filter="jie">介符 3</button>
+        <button class="tab" data-filter="yun">韻符 13</button>
+      </div>
+      <div class="symbol-grid" id="learnGrid"></div>
+    </main>
+
+    <main class="screen hidden" id="screen-detail">
+      <div class="section-title">
+        <button class="back-btn" data-go="learn">← 圖卡</button>
+        <h3>看仔細</h3>
+        <div>
+          <button class="tiny-btn" id="btnPrev">上一個</button>
+          <button class="tiny-btn" id="btnNext">下一個</button>
+        </div>
+      </div>
+      <div class="detail two">
+        <section class="card">
+          <div class="big-sym" id="detailSym">ㄅ</div>
+          <div class="meta" id="detailMeta"></div>
+          <div class="words" id="detailWords"></div>
+          <div class="actions">
+            <button class="btn" id="btnSpeak">🔊 大聲唸</button>
+            <button class="btn sky" id="btnSpeakSoft">慢慢唸</button>
+            <button class="btn mint" id="btnGoWrite">我來寫</button>
+          </div>
+        </section>
+        <section class="card">
+          <div class="section-title" style="margin-top:0">
+            <h3>筆順</h3>
+            <button class="tiny-btn" id="btnStrokes">進筆順教室</button>
+          </div>
+          <svg id="previewSvg" viewBox="0 0 2048 2048" width="100%" height="220" aria-hidden="true"></svg>
+          <p class="hint">這是教育部筆跡的縮圖。要看一筆一筆動畫，按上面按鈕。</p>
+        </section>
+      </div>
+    </main>
+
+    <main class="screen hidden" id="screen-stroke">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3 id="strokeHeading">筆順教室</h3>
+        <button class="tiny-btn" data-go="write" id="btnStrokeToWrite">跟著寫</button>
+      </div>
+      <section class="stroke-stage">
+        <svg id="strokeSvg" viewBox="0 0 2048 2048" role="img" aria-label="注音筆順動畫"></svg>
+        <div class="stroke-coach" id="strokeCoach"></div>
+        <div class="chips" id="strokeChips"></div>
+        <div class="actions">
+          <button class="btn ghost" id="btnStrokePrev">上一筆</button>
+          <button class="btn" id="btnStrokePlay">▶ 整字播放</button>
+          <button class="btn mint" id="btnStrokeNext">下一筆</button>
+        </div>
+        <div class="actions">
+          <button class="btn sky" id="btnStrokeReplay">重看這一筆</button>
+        </div>
+        <div class="speed-row" style="justify-content:center">
+          <span style="color:var(--muted);font-weight:700">速度</span>
+          <button class="tab" data-speed="1.7">慢</button>
+          <button class="tab on" data-speed="1.15">中</button>
+          <button class="tab" data-speed="0.7">快</button>
+        </div>
+      </section>
+      <div id="strokePicker" style="margin-top:10px"></div>
+    </main>
+
+    <main class="screen hidden" id="screen-write">
+      <div class="section-title">
+        <button class="back-btn" data-go="detail">← 回去</button>
+        <h3 id="writeTitle">寫寫看</h3>
+        <button class="tiny-btn" id="btnWriteSpeak">🔊</button>
+      </div>
+      <section class="card write-wrap">
+        <canvas class="board" id="board"></canvas>
+        <p class="hint">沿著淡淡的字，用一根手指慢慢畫。</p>
+        <p class="praise" id="writePraise"></p>
+        <div class="actions">
+          <button class="btn ghost" id="btnClear">擦掉</button>
+          <button class="btn mint" id="btnScore">寫好了</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="screen hidden" id="screen-quiz">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>聽一聽找一找</h3>
+        <span></span>
+      </div>
+      <section class="card quiz-play">
+        <p class="hint" id="quizHint">仔細聽，再點點看</p>
+        <button class="btn" id="btnQuizSpeak">🔊 再唸一次</button>
+      </section>
+      <div class="choices" id="quizChoices"></div>
+    </main>
+
+    <main class="screen hidden" id="screen-combo">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>拼一拼</h3>
+        <span></span>
+      </div>
+      <p class="hint">先會單音，再玩這個。點卡片聽完整的音。</p>
+      <div id="comboList"></div>
+    </main>
+
+    <main class="screen hidden" id="screen-song">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>ㄅ到ㄦ</h3>
+        <button class="tiny-btn" id="btnSong">▶ 開始唸</button>
+      </div>
+      <section class="card">
+        <p class="hint">跟著亮亮的格子一起指、一起唸。</p>
+        <div class="song-track" id="songTrack"></div>
+      </section>
+    </main>
+
+    <main class="screen hidden" id="screen-tones">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>聲調遊戲</h3>
+        <span></span>
+      </div>
+      <div class="tone-list" id="toneList"></div>
+    </main>
+
+    <main class="screen hidden" id="screen-stars">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>星星貼紙牆</h3>
+        <span></span>
+      </div>
+      <p class="hint" id="wallText"></p>
+      <div class="sticker-wall" id="stickerWall"></div>
+    </main>
+
+    <main class="screen hidden" id="screen-parent">
+      <div class="section-title">
+        <button class="back-btn" data-go="home">← 回家</button>
+        <h3>給大人看</h3>
+        <button class="tiny-btn" id="btnReset">清空紀錄</button>
+      </div>
+      <article class="parent">
+        <h3>這是什麼？</h3>
+        <p>「注注樂園」是給 4–5 歲幼兒在平板上用的注音小教室，重點是「認得長相、聽得準、敢用手指寫」，不是逼孩子一次學會拼音。</p>
+        <h3>怎麼裝到 iPad / Android 平板</h3>
+        <p>用 Safari 或 Chrome 打開這個資料夾裡的 index.html（或放到任何網站後開啟）。iPad：分享 → 加入主畫面。Android：選單 → 安裝應用程式 / 加到主畫面。裝好後會像真正的 App，沒有網址列。</p>
+        <h3>怎麼陪</h3>
+        <p>一次 8–12 分鐘就好。先認聲符，再認介符和韻符。寫字時讓孩子坐穩、用食指，不要求一筆漂亮。聽音遊戲裡，ㄓ/ㄗ、ㄢ/ㄤ、ㄣ/ㄥ 最容易混，答錯沒關係，再聽一次。</p>
+        <h3>發音從哪裡來？</h3>
+        <p>使用裝置內建的「語音朗讀」（台灣華語優先）。請把平板音量打開，並在系統設定允許此頁面播放聲音。第一次點按鈕後才會開始出聲。</p>
+        <p>筆順動畫使用社群整理的教育部標準字體筆跡資料（注音 37 字），以非商業教學目的呈現。綠色圓點是起筆，橘色圓點是正在走的筆尖。ㄓ、ㄖ 採用完整四筆寫法，手冊也允許省成三筆。</p>
+        <h3>還沒做的事</h3>
+        <p>這是網頁版學習 App，還不是要上架 App Store 的原生程式。若要完全對照學校習作本，可把練習本放在旁邊一起看。</p>
+      </article>
+    </main>
+  </div>
+  <div class="confetti" id="confetti"></div>
+  <script src="./data.js"></script>
+  <script src="./strokes-official.js"></script>
+  <script src="./stroke-teacher.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
